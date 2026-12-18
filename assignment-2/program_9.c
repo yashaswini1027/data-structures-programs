@@ -130,3 +130,7 @@ int main() {
     free(trees);
     return 0;
 }
+/*
+Input: n = 1
+Output: [[1]]
+*/
