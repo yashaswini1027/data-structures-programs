@@ -62,3 +62,7 @@ int main()
 
     return 0;
 }
+/*
+Input: s = "()[]{}"
+Output: true
+*/
