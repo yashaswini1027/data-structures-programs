@@ -2,99 +2,58 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 struct TreeNode {
     int val;
-    struct TreeNode *left;
-    struct TreeNode *right;
+    struct TreeNode *left, *right;
 };
 
-
-void inorder(struct TreeNode* root, int* res, int* returnSize) {
-    if (root == NULL) {
-        return;
-    }
-    inorder(root->left, res, returnSize);
-    res[(*returnSize)++] = root->val;
-    inorder(root->right, res, returnSize);
+struct TreeNode* newNode(int val) {
+    struct TreeNode* n = malloc(sizeof(struct TreeNode));
+    n->val = val;
+    n->left = n->right = NULL;
+    return n;
 }
 
+struct TreeNode* buildTree(char* s) {
+    char* p = strchr(s, '[');
+    char* tok = strtok(p ? p : s, " [],\n\r");
+    if (!tok || !strcmp(tok, "null")) return NULL;
 
-int* inorderTraversal(struct TreeNode* root, int* returnSize) {
-    
-    int* res = (int*)malloc(100 * sizeof(int));
-    *returnSize = 0;
-    inorder(root, res, returnSize);
-    return res;
-}
+    struct TreeNode *root = newNode(atoi(tok)), *q[105];
+    int f = 0, r = 0;
+    q[r++] = root;
 
-
-
-struct TreeNode* createNode(int val) {
-    struct TreeNode* node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
-    node->val = val;
-    node->left = NULL;
-    node->right = NULL;
-    return node;
-}
-
-struct TreeNode* buildTreeFromInput(char* input) {
-    int len = strlen(input);
-    if (input[0] == '[') input++;
-    if (len > 1 && input[strlen(input) - 1] == ']') {
-        input[strlen(input) - 1] = '\0';
-    }
-    if (strlen(input) == 0) return NULL;
-
-    char* token = strtok(input, ",");
-    if (!token || strcmp(token, "null") == 0) return NULL;
-
-    struct TreeNode* root = createNode(atoi(token));
-    struct TreeNode* queue[105];
-    int front = 0, rear = 0;
-    queue[rear++] = root;
-
-    while (front < rear) {
-        struct TreeNode* curr = queue[front++];
-
-        // Left child
-        token = strtok(NULL, ",");
-        if (token) {
-            if (strcmp(token, "null") != 0) {
-                curr->left = createNode(atoi(token));
-                queue[rear++] = curr->left;
-            }
-        } else break;
-
-        // Right child
-        token = strtok(NULL, ",");
-        if (token) {
-            if (strcmp(token, "null") != 0) {
-                curr->right = createNode(atoi(token));
-                queue[rear++] = curr->right;
-            }
-        } else break;
+    while (f < r) {
+        struct TreeNode* cur = q[f++];
+        if ((tok = strtok(NULL, " [],\n\r")) && strcmp(tok, "null"))
+            q[r++] = cur->left = newNode(atoi(tok));
+        if ((tok = strtok(NULL, " [],\n\r")) && strcmp(tok, "null"))
+            q[r++] = cur->right = newNode(atoi(tok));
     }
     return root;
 }
 
+void inorder(struct TreeNode* root, int* first) {
+    if (!root) return;
+    inorder(root->left, first);
+    printf("%s%d", *first ? "" : ",", root->val);
+    *first = 0;
+    inorder(root->right, first);
+}
+
 int main() {
-    char input[1000];
-    printf("Enter tree array (e.g., [1,null,2,3]): ");
-    if (scanf("%999s", input) != 1) return 1;
+    char s[2000];
+    printf("root = ");
+    if (!fgets(s, sizeof(s), stdin)) return 0;
 
-    struct TreeNode* root = buildTreeFromInput(input);
-    
-    int returnSize = 0;
-    int* result = inorderTraversal(root, &returnSize);
-
+    struct TreeNode* root = buildTree(s);
+    int first = 1;
     printf("[");
-    for (int i = 0; i < returnSize; i++) {
-        printf("%d", result[i]);
-        if (i < returnSize - 1) printf(",");
-    }
+    inorder(root, &first);
     printf("]\n");
-
-    free(result);
     return 0;
 }
+/*
+Input: root = [1,2,3,4,5,null,8,null,null,6,7,9]
+Output: [4,2,6,5,7,1,3,9,8]
+*/
