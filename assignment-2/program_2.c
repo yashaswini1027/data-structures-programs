@@ -1,54 +1,62 @@
-
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#define MAX 30000
+// Function to find the length of the longest valid parentheses substring
+int longestValidParentheses(char* s) {
+    int n = strlen(s);
+    if (n == 0) return 0;
 
-int stack[MAX];
-int top = -1;
+    // Allocate stack to store indices (size n + 1)
+    int* stack = (int*)malloc((n + 1) * sizeof(int));
+    int top = -1;
 
-int longestValidParentheses(char s[])
-{
-    int i, maxLen = 0;
-
-    top = -1;
+    // Base index before the start of any valid substring
     stack[++top] = -1;
+    int maxLen = 0;
 
-    for(i = 0; s[i] != '\0'; i++)
-    {
-        if(s[i] == '(')
-        {
+    for (int i = 0; i < n; i++) {
+        if (s[i] == '(') {
             stack[++top] = i;
-        }
-        else
-        {
-            top--;
-
-            if(top == -1)
-            {
+        } else {
+            top--; // Pop matching '(' or the previous unmatched ')'
+            if (top == -1) {
+                // No matching '(' found; update the new base index
                 stack[++top] = i;
-            }
-            else
-            {
+            } else {
                 int len = i - stack[top];
-
-                if(len > maxLen)
+                if (len > maxLen) {
                     maxLen = len;
+                }
             }
         }
     }
 
+    free(stack);
     return maxLen;
 }
 
-int main()
-{
-    char s[MAX];
+// Helper to strip quotes and newlines from input (e.g., "\"(()\"" -> "(()")
+void cleanInput(char* str) {
+    int j = 0;
+    for (int i = 0; str[i] != '\0'; i++) {
+        if (str[i] == '(' || str[i] == ')') {
+            str[j++] = str[i];
+        }
+    }
+    str[j] = '\0';
+}
 
-    printf("Enter the string: ");
-    scanf("%30000s", s);
-
-    printf("Output: %d\n", longestValidParentheses(s));
-
+int main() {
+    char s[30005];
+    printf("s = ");
+    if (fgets(s, sizeof(s), stdin) != NULL) {
+        cleanInput(s);
+        printf("%d\n", longestValidParentheses(s));
+    }
     return 0;
 }
+/*
+Input: s = ")()())"
+Output: 4
+*/
