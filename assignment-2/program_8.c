@@ -23,10 +23,14 @@ int main()
 {
     int n;
 
-    printf("Enter number of nodes: ");
+    printf("n: ");
     scanf("%d", &n);
 
-    printf("Number of unique BSTs: %d\n", numTrees(n));
+    printf(" %d\n", numTrees(n));
 
     return 0;
 }
+/*
+Input: n = 3
+Output: 5
+*/
