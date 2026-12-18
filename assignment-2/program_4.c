@@ -1,51 +1,30 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-struct Node
-{
-    int data;
-    struct Node *next;
+// Definition for singly-linked list
+struct ListNode {
+    int val;
+    struct ListNode *next;
 };
 
-struct Node* createNode(int data)
-{
-    struct Node *newNode = (struct Node*)malloc(sizeof(struct Node));
-
-    newNode->data = data;
+// Helper function to create a new node
+struct ListNode* createNode(int val) {
+    struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+    newNode->val = val;
     newNode->next = NULL;
-
     return newNode;
 }
 
-struct Node* insertEnd(struct Node *head, int data)
-{
-    struct Node *newNode = createNode(data);
-
-    if(head == NULL)
-        return newNode;
-
-    struct Node *temp = head;
-
-    while(temp->next != NULL)
-        temp = temp->next;
-
-    temp->next = newNode;
-
-    return head;
-}
-
-struct Node* swapPairs(struct Node *head)
-{
-    struct Node dummy;
-    struct Node *prev = &dummy;
-
+// Function to swap every two adjacent nodes without modifying values
+struct ListNode* swapPairs(struct ListNode* head) {
+    struct ListNode dummy;
     dummy.next = head;
+    struct ListNode* prev = &dummy;
 
-    while(prev->next != NULL && prev->next->next != NULL)
-    {
-        struct Node *first = prev->next;
-        struct Node *second = first->next;
+    while (prev->next != NULL && prev->next->next != NULL) {
+        struct ListNode* first = prev->next;
+        struct ListNode* second = first->next;
 
         first->next = second->next;
         second->next = first;
@@ -57,37 +36,45 @@ struct Node* swapPairs(struct Node *head)
     return dummy.next;
 }
 
-void display(struct Node *head)
-{
-    while(head != NULL)
-    {
-        printf("%d ", head->data);
+// Build list directly from "[1,2,3,4]"
+struct ListNode* buildList(char* input) {
+    char* start = strchr(input, '[');
+    if (start == NULL) start = input;
+
+    char* token = strtok(start, " [],\n\r");
+    if (token == NULL) return NULL;
+
+    struct ListNode* head = createNode(atoi(token));
+    struct ListNode* tail = head;
+
+    while ((token = strtok(NULL, " [],\n\r")) != NULL) {
+        tail->next = createNode(atoi(token));
+        tail = tail->next;
+    }
+    return head;
+}
+
+// Print list directly as "[2,1,4,3]"
+void printList(struct ListNode* head) {
+    printf("[");
+    while (head != NULL) {
+        printf("%d", head->val);
+        if (head->next != NULL) printf(",");
         head = head->next;
     }
-
-    printf("\n");
+    printf("]\n");
 }
 
-int main()
-{
-    struct Node *head = NULL;
-    int n, i, value;
-
-    printf("Enter number of nodes: ");
-    scanf("%d", &n);
-
-    printf("Enter elements: ");
-
-    for(i = 0; i < n; i++)
-    {
-        scanf("%d", &value);
-        head = insertEnd(head, value);
+int main() {
+    char input[2000];
+    printf("head = ");
+    if (fgets(input, sizeof(input), stdin) != NULL) {
+        struct ListNode* head = buildList(input);
+        head = swapPairs(head);
+        printList(head);
     }
-
-    head = swapPairs(head);
-
-    printf("After swapping pairs: ");
-    display(head);
-
     return 0;
 }
+/*
+Input: head = [1,2,3,4]
+Output: [2,1,4,3]*/
