@@ -1,108 +1,103 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-/// @brief 
-struct Node
-{
-    int data;
-    struct Node *next;
+// Definition for singly-linked list
+struct ListNode {
+    int val;
+    struct ListNode *next;
 };
 
-struct Node* createNode(int data)
-{
-    struct Node *newNode = (struct Node*)malloc(sizeof(struct Node));
-
-    newNode->data = data;
+// Helper function to create a new node
+struct ListNode* createNode(int val) {
+    struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+    newNode->val = val;
     newNode->next = NULL;
-
     return newNode;
 }
 
-struct Node* insertEnd(struct Node *head, int data)
-{
-    struct Node *newNode = createNode(data);
-
-    if(head == NULL)
-        return newNode;
-
-    struct Node *temp = head;
-
-    while(temp->next != NULL)
-        temp = temp->next;
-
-    temp->next = newNode;
-
-    return head;
-}
-
-struct Node* rotateRight(struct Node *head, int k)
-{
-    if(head == NULL || head->next == NULL || k == 0)
+// Function to rotate the linked list to the right by k places
+struct ListNode* rotateRight(struct ListNode* head, int k) {
+    if (head == NULL || head->next == NULL || k == 0) {
         return head;
+    }
 
-    struct Node *temp = head;
+    // 1. Find the length of the list and locate the current tail
     int length = 1;
-
-    while(temp->next != NULL)
-    {
-        temp = temp->next;
+    struct ListNode* tail = head;
+    while (tail->next != NULL) {
+        tail = tail->next;
         length++;
     }
 
+    // 2. Optimize k
     k = k % length;
-
-    if(k == 0)
+    if (k == 0) {
         return head;
+    }
 
-    temp->next = head;
+    // 3. Connect tail to head to form a circular list
+    tail->next = head;
 
-    int steps = length - k;
-    temp = head;
+    // 4. Move (length - k - 1) steps to find the new tail
+    int stepsToNewTail = length - k - 1;
+    struct ListNode* newTail = head;
+    for (int i = 0; i < stepsToNewTail; i++) {
+        newTail = newTail->next;
+    }
 
-    for(int i = 1; i < steps; i++)
-        temp = temp->next;
+    // 5. Set the new head and break the cycle
+    struct ListNode* newHead = newTail->next;
+    newTail->next = NULL;
 
-    head = temp->next;
-    temp->next = NULL;
+    return newHead;
+}
 
+// Build list directly from "[1,2,3,4,5]"
+struct ListNode* buildList(char* input) {
+    char* start = strchr(input, '[');
+    if (start == NULL) start = input;
+
+    char* token = strtok(start, " [],\n\r");
+    if (token == NULL) return NULL;
+
+    struct ListNode* head = createNode(atoi(token));
+    struct ListNode* tail = head;
+
+    while ((token = strtok(NULL, " [],\n\r")) != NULL) {
+        tail->next = createNode(atoi(token));
+        tail = tail->next;
+    }
     return head;
 }
 
-void display(struct Node *head)
-{
-    while(head != NULL)
-    {
-        printf("%d ", head->data);
+// Print list directly as "[4,5,1,2,3]"
+void printList(struct ListNode* head) {
+    printf("[");
+    while (head != NULL) {
+        printf("%d", head->val);
+        if (head->next != NULL) printf(",");
         head = head->next;
     }
-
-    printf("\n");
+    printf("]\n");
 }
 
-int main()
-{
-    struct Node *head = NULL;
-    int n, k, value;
+int main() {
+    char input[4000];
+    int k;
 
-    printf("Enter number of nodes: ");
-    scanf("%d", &n);
+    printf("head = ");
+    if (fgets(input, sizeof(input), stdin) == NULL) return 0;
 
-    printf("Enter elements: ");
+    printf("k = ");
+    if (scanf("%d", &k) != 1) return 0;
 
-    for(int i = 0; i < n; i++)
-    {
-        scanf("%d", &value);
-        head = insertEnd(head, value);
-    }
-
-    printf("Enter k: ");
-    scanf("%d", &k);
-
+    struct ListNode* head = buildList(input);
     head = rotateRight(head, k);
-
-    printf("Rotated linked list: ");
-    display(head);
+    printList(head);
 
     return 0;
 }
+/*
+Input: head = [1,2,3,4,5], k = 2
+Output: [4,5,1,2,3]*/
