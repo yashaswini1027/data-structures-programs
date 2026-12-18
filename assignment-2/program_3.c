@@ -1,116 +1,94 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-struct Node
-{
-    int data;
-    struct Node *next;
+// Definition for singly-linked list
+struct ListNode {
+    int val;
+    struct ListNode *next;
 };
 
-struct Node* createNode(int data)
-{
-    struct Node *newNode = (struct Node*)malloc(sizeof(struct Node));
-
-    newNode->data = data;
+// Helper function to create a new node
+struct ListNode* createNode(int val) {
+    struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+    newNode->val = val;
     newNode->next = NULL;
-
     return newNode;
 }
 
-struct Node* insertEnd(struct Node *head, int data)
-{
-    struct Node *newNode = createNode(data);
-
-    if(head == NULL)
-        return newNode;
-
-    struct Node *temp = head;
-
-    while(temp->next != NULL)
-        temp = temp->next;
-
-    temp->next = newNode;
-
-    return head;
-}
-
-struct Node* mergeLists(struct Node *list1, struct Node *list2)
-{
-    struct Node dummy;
-    struct Node *tail = &dummy;
-
+// Function to merge two sorted linked lists
+struct ListNode* mergeTwoLists(struct ListNode* list1, struct ListNode* list2) {
+    struct ListNode dummy;
     dummy.next = NULL;
+    struct ListNode* tail = &dummy;
 
-    while(list1 != NULL && list2 != NULL)
-    {
-        if(list1->data <= list2->data)
-        {
+    while (list1 != NULL && list2 != NULL) {
+        if (list1->val <= list2->val) {
             tail->next = list1;
             list1 = list1->next;
-        }
-        else
-        {
+        } else {
             tail->next = list2;
             list2 = list2->next;
         }
-
         tail = tail->next;
     }
 
-    if(list1 != NULL)
+    // Attach remaining nodes
+    if (list1 != NULL) {
         tail->next = list1;
-    else
+    } else {
         tail->next = list2;
+    }
 
     return dummy.next;
 }
 
-void display(struct Node *head)
-{
-    while(head != NULL)
-    {
-        printf("%d ", head->data);
-        head = head->next;
-    }
+// Build list directly from "[1,2,4]"
+struct ListNode* buildList(char* input) {
+    char* start = strchr(input, '[');
+    if (start == NULL) start = input;
 
-    printf("\n");
+    char* token = strtok(start, " [],\n\r");
+    if (token == NULL) return NULL;
+
+    struct ListNode* head = createNode(atoi(token));
+    struct ListNode* tail = head;
+
+    while ((token = strtok(NULL, " [],\n\r")) != NULL) {
+        tail->next = createNode(atoi(token));
+        tail = tail->next;
+    }
+    return head;
 }
 
-int main()
-{
-    struct Node *list1 = NULL;
-    struct Node *list2 = NULL;
-    struct Node *merged = NULL;
-
-    int n, m, i, value;
-
-    printf("Enter number of nodes in list1: ");
-    scanf("%d", &n);
-
-    printf("Enter elements of list1: ");
-
-    for(i = 0; i < n; i++)
-    {
-        scanf("%d", &value);
-        list1 = insertEnd(list1, value);
+// Print list directly as "[1,1,2,3,4,4]"
+void printList(struct ListNode* head) {
+    printf("[");
+    while (head != NULL) {
+        printf("%d", head->val);
+        if (head->next != NULL) printf(",");
+        head = head->next;
     }
+    printf("]\n");
+}
 
-    printf("Enter number of nodes in list2: ");
-    scanf("%d", &m);
+int main() {
+    char input1[1000], input2[1000];
+    
+    printf("list1 = ");
+    if (fgets(input1, sizeof(input1), stdin) == NULL) return 0;
+    
+    printf("list2 = ");
+    if (fgets(input2, sizeof(input2), stdin) == NULL) return 0;
 
-    printf("Enter elements of list2: ");
+    struct ListNode* list1 = buildList(input1);
+    struct ListNode* list2 = buildList(input2);
 
-    for(i = 0; i < m; i++)
-    {
-        scanf("%d", &value);
-        list2 = insertEnd(list2, value);
-    }
-
-    merged = mergeLists(list1, list2);
-
-    printf("Merged sorted list: ");
-    display(merged);
+    struct ListNode* merged = mergeTwoLists(list1, list2);
+    printList(merged);
 
     return 0;
 }
+/*
+Input: list1 = [1,2,4], list2 = [1,3,4]
+Output: [1,1,2,3,4,4]*/
