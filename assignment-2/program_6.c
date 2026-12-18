@@ -1,94 +1,77 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-struct Node
-{
-    int data;
-    struct Node *next;
+// Definition for singly-linked list
+struct ListNode {
+    int val;
+    struct ListNode *next;
 };
 
-struct Node* createNode(int data)
-{
-    struct Node *newNode = (struct Node*)malloc(sizeof(struct Node));
-
-    newNode->data = data;
+// Helper function to create a new node
+struct ListNode* createNode(int val) {
+    struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+    newNode->val = val;
     newNode->next = NULL;
-
     return newNode;
 }
 
-struct Node* insertEnd(struct Node *head, int data)
-{
-    struct Node *newNode = createNode(data);
+// Function to delete duplicates from a sorted linked list
+struct ListNode* deleteDuplicates(struct ListNode* head) {
+    struct ListNode* current = head;
 
-    if(head == NULL)
-        return newNode;
-
-    struct Node *temp = head;
-
-    while(temp->next != NULL)
-        temp = temp->next;
-
-    temp->next = newNode;
-
-    return head;
-}
-
-struct Node* removeDuplicates(struct Node *head)
-{
-    struct Node *current = head;
-
-    while(current != NULL && current->next != NULL)
-    {
-        if(current->data == current->next->data)
-        {
-            struct Node *temp = current->next;
-
-            current->next = temp->next;
-
+    while (current != NULL && current->next != NULL) {
+        if (current->val == current->next->val) {
+            struct ListNode* temp = current->next;
+            current->next = current->next->next;
             free(temp);
-        }
-        else
-        {
+        } else {
             current = current->next;
         }
     }
-
     return head;
 }
 
-void display(struct Node *head)
-{
-    while(head != NULL)
-    {
-        printf("%d ", head->data);
+// Build list directly from "[1,1,2,3,3]"
+struct ListNode* buildList(char* input) {
+    char* start = strchr(input, '[');
+    if (start == NULL) start = input;
+
+    char* token = strtok(start, " [],\n\r");
+    if (token == NULL) return NULL;
+
+    struct ListNode* head = createNode(atoi(token));
+    struct ListNode* tail = head;
+
+    while ((token = strtok(NULL, " [],\n\r")) != NULL) {
+        tail->next = createNode(atoi(token));
+        tail = tail->next;
+    }
+    return head;
+}
+
+// Print list directly as "[1,2,3]"
+void printList(struct ListNode* head) {
+    printf("[");
+    while (head != NULL) {
+        printf("%d", head->val);
+        if (head->next != NULL) printf(",");
         head = head->next;
     }
-
-    printf("\n");
+    printf("]\n");
 }
 
-int main()
-{
-    struct Node *head = NULL;
-    int n, value;
-
-    printf("Enter number of nodes: ");
-    scanf("%d", &n);
-
-    printf("Enter sorted elements: ");
-
-    for(int i = 0; i < n; i++)
-    {
-        scanf("%d", &value);
-        head = insertEnd(head, value);
+int main() {
+    char input[2000];
+    printf("head = ");
+    if (fgets(input, sizeof(input), stdin) != NULL) {
+        struct ListNode* head = buildList(input);
+        head = deleteDuplicates(head);
+        printList(head);
     }
-
-    head = removeDuplicates(head);
-
-    printf("List after removing duplicates: ");
-    display(head);
-
     return 0;
 }
+/*
+Input: head = [1,1,2,3,3]
+Output: [1,2,3]
+*/
