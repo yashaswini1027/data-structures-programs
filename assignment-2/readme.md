@@ -1,7 +1,8 @@
 
 # Data Structures and Algorithms – C Programs
 
-ASIGNMENT-2 QUESTIONS WITH INPUT AND OUTPUT
+
+# Assignment-2
 ## Questions
 
 ### 1. Valid Parentheses
