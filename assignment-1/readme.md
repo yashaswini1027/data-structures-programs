@@ -1,7 +1,3 @@
-
-# Data Structures and Algorithms – C Programs
-
-
 # Assignment-1
 ## Array Programs in C
 
