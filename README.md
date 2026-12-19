@@ -1,4 +1,4 @@
-# Data Structures and Programming in C
+# Data Structures and application
 
 This repository contains C programs implemented as part of my academic assignments. It covers basic array operations and important data structures concepts such as stacks, linked lists, binary trees, and sliding window algorithms.
 
